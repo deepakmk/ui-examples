@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Select from './components/Select';
 import RadioGroup from './components/RadioGroup';
 
@@ -8,15 +8,23 @@ const planOptions = [
   { value: 'pensioner', label: 'Pensioner', description: 'Pensioner' }
 ];
 
-const durationOptions = [
-  { value: 'car 1', label: 'Pajero Sport' },
-  { value: 'car 2', label: 'Range Rover' },
-  { value: 'car 3', label: 'Ford Ranger' }
-];
-
 function App() {
   const [plan, setPlan] = useState('pro');
-  const [duration, setDuration] = useState('annually');
+  const [car, setCar] = useState('');
+  const [cars, setCars] = useState([]);
+
+  useEffect(() => {
+    fetch('/cars')
+      .then(res => res.json())
+      .then(data => {
+        const carOptions = data.map(item => ({
+          value: item.id.toString(),
+          label: `${item.carModel} (${item.year})`
+        }));
+        setCars(carOptions);
+      })
+      .catch(err => console.error("Failed to fetch cars", err));
+  }, []);
 
   return (
     <div className="glass-panel">
@@ -25,9 +33,9 @@ function App() {
       <div className="form-group">
         <label className="form-label">Your Cars</label>
         <Select 
-          options={durationOptions} 
-          value={duration} 
-          onChange={setDuration} 
+          options={cars} 
+          value={car} 
+          onChange={setCar} 
           placeholder="Choose your car"
         />
         <span className="helper-text">You can change this later from settings.</span>
